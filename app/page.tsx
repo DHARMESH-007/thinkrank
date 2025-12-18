@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Brain, Users, Target, Zap, ArrowRight, Star } from "lucide-react";
+import { Brain, Users, Target, Zap, ArrowRight, Star, CheckCircle, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { InterviewList } from "@/components/interview-list";
 
@@ -89,36 +89,95 @@ export default function HomePage() {
 
       {/* Features Section */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-        <Card className="card-gradient">
+        <Card className="card-gradient hover:scale-105 transition-transform duration-300">
           <CardHeader>
             <Brain className="h-12 w-12 text-blue-400 mb-4" />
             <CardTitle className="text-white">AI-Powered Questions</CardTitle>
             <CardDescription className="text-slate-300">
-              Get personalized interview questions based on your role, experience level, and tech stack
+              Get personalized interview questions based on your role, experience level, and tech stack using Google's advanced Gemini AI
             </CardDescription>
           </CardHeader>
         </Card>
 
-        <Card className="card-gradient">
+        <Card className="card-gradient hover:scale-105 transition-transform duration-300">
           <CardHeader>
             <Target className="h-12 w-12 text-green-400 mb-4" />
-            <CardTitle className="text-white">Real-time Feedback</CardTitle>
+            <CardTitle className="text-white">Detailed Analytics</CardTitle>
             <CardDescription className="text-slate-300">
-              Receive instant, detailed feedback on your performance with actionable improvement tips
+              Receive comprehensive feedback with scoring across multiple categories and personalized improvement recommendations
             </CardDescription>
           </CardHeader>
         </Card>
 
-        <Card className="card-gradient">
+        <Card className="card-gradient hover:scale-105 transition-transform duration-300">
           <CardHeader>
             <Zap className="h-12 w-12 text-yellow-400 mb-4" />
-            <CardTitle className="text-white">Multiple Formats</CardTitle>
+            <CardTitle className="text-white">Professional Experience</CardTitle>
             <CardDescription className="text-slate-300">
-              Practice with technical, behavioral, or mixed interview formats tailored to your needs
+              Practice with technical, behavioral, or mixed interview formats in a realistic, professional environment
             </CardDescription>
           </CardHeader>
         </Card>
       </div>
+
+      {/* Benefits Section */}
+      <Card className="card-gradient mb-12">
+        <CardHeader>
+          <CardTitle className="text-white text-center text-2xl mb-8">
+            Why Choose Our AI Interview System?
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="space-y-4">
+              <div className="flex items-start gap-3">
+                <CheckCircle className="h-6 w-6 text-green-400 mt-1 flex-shrink-0" />
+                <div>
+                  <h3 className="font-semibold text-white">Personalized Experience</h3>
+                  <p className="text-slate-300 text-sm">Tailored questions based on your specific role and tech stack</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <CheckCircle className="h-6 w-6 text-green-400 mt-1 flex-shrink-0" />
+                <div>
+                  <h3 className="font-semibold text-white">Instant Feedback</h3>
+                  <p className="text-slate-300 text-sm">Get detailed analysis immediately after completing your interview</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <CheckCircle className="h-6 w-6 text-green-400 mt-1 flex-shrink-0" />
+                <div>
+                  <h3 className="font-semibold text-white">Multiple Difficulty Levels</h3>
+                  <p className="text-slate-300 text-sm">From junior to senior level questions adapted to your experience</p>
+                </div>
+              </div>
+            </div>
+            <div className="space-y-4">
+              <div className="flex items-start gap-3">
+                <CheckCircle className="h-6 w-6 text-green-400 mt-1 flex-shrink-0" />
+                <div>
+                  <h3 className="font-semibold text-white">Professional Quality</h3>
+                  <p className="text-slate-300 text-sm">Industry-standard questions used by top tech companies</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <CheckCircle className="h-6 w-6 text-green-400 mt-1 flex-shrink-0" />
+                <div>
+                  <h3 className="font-semibold text-white">Progress Tracking</h3>
+                  <p className="text-slate-300 text-sm">Monitor your improvement over time with detailed analytics</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <CheckCircle className="h-6 w-6 text-green-400 mt-1 flex-shrink-0" />
+                <div>
+                  <h3 className="font-semibold text-white">Unlimited Practice</h3>
+                  <p className="text-slate-300 text-sm">Take as many interviews as you need to feel confident</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Recent Interviews */}
       <section>
