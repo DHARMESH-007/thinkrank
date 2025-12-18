@@ -9,6 +9,7 @@ import { ArrowLeft, Star, Calendar, TrendingUp, TrendingDown, BarChart3 } from "
 import Link from "next/link";
 import { InterviewFeedback } from "@/types";
 import { formatDate } from "@/lib/utils";
+import { InterviewAnalytics } from "@/components/interview-analytics";
 
 // Mock feedback data - in a real app, this would come from an API
 const mockFeedback: InterviewFeedback = {
@@ -101,6 +102,9 @@ export default function FeedbackPage() {
             </div>
           </div>
         </div>
+
+        {/* Analytics Dashboard */}
+        <InterviewAnalytics feedback={feedback} />
 
         {/* Overall Assessment */}
         <Card className="card-gradient mb-8">
