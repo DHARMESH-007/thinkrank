@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Mic, MicOff, Play, Square, BarChart3 } from "lucide-react";
+import { ArrowLeft, Mic, MicOff, Play, BarChart3 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Interview } from "@/types";
@@ -106,9 +106,19 @@ export default function InterviewPage() {
   // Simulate transcript updates (in a real app, this would come from speech recognition)
   useEffect(() => {
     if (isRecording) {
+      const responses = [
+        "I have experience with React and modern JavaScript frameworks...",
+        "In my previous role, I worked on optimizing component performance...",
+        "I believe in writing clean, maintainable code with proper testing...",
+        "When facing challenges, I break them down into smaller problems...",
+        "I stay updated with the latest technologies through continuous learning..."
+      ];
+      
       const interval = setInterval(() => {
-        setTranscript(prev => prev + " [Simulated speech input]");
-      }, 2000);
+        const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+        setTranscript(prev => prev ? prev + " " + randomResponse : randomResponse);
+      }, 3000);
+      
       return () => clearInterval(interval);
     }
   }, [isRecording]);
@@ -267,6 +277,14 @@ export default function InterviewPage() {
                   )}
 
                   <div className="flex gap-4 justify-center">
+                    <Button
+                      onClick={() => setTranscript("")}
+                      variant="outline"
+                      className="border-slate-600 hover:bg-slate-800"
+                      disabled={!transcript}
+                    >
+                      Clear Response
+                    </Button>
                     <Button
                       onClick={nextQuestion}
                       disabled={!transcript}
