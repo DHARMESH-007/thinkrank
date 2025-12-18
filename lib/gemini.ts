@@ -81,13 +81,16 @@ export const generateFeedback = async (
     A${i + 1}: ${transcript.split('\n\n')[i]?.replace(/^A\d+:\s*/, '') || 'No answer provided'}
     `).join('\n')}
     
-    EVALUATION CRITERIA:
-    - Be CRITICAL and HONEST in your assessment
-    - Low scores (0-40) for incorrect, irrelevant, or very poor answers
-    - Medium scores (41-70) for partially correct or average answers  
-    - High scores (71-100) only for excellent, detailed, and accurate answers
-    - Consider the experience level when evaluating technical depth
-    - Look for specific examples, technical accuracy, and clear communication
+    EVALUATION CRITERIA - BE VERY STRICT:
+    - CRITICALLY analyze each answer for accuracy and relevance
+    - Score 0-30: Wrong, irrelevant, or nonsensical answers
+    - Score 31-50: Partially correct but missing key points or has errors
+    - Score 51-70: Correct but basic, lacks depth or examples
+    - Score 71-85: Good answer with proper depth and examples
+    - Score 86-100: Excellent, comprehensive, and insightful answers only
+    - Consider the experience level but don't be lenient
+    - Wrong technical facts should get very low scores
+    - Vague or generic answers should get medium-low scores
     
     Provide feedback in this exact JSON format:
     {
@@ -131,11 +134,23 @@ export const generateFeedback = async (
     IMPORTANT: Be honest and critical. If answers are wrong, incomplete, or irrelevant, give low scores. Only give high scores for genuinely good responses.`;
 
   try {
+    console.log("Sending prompt to Gemini AI...");
     const result = await model.generateContent(prompt);
     const response = await result.response;
     const text = response.text();
     
-    return JSON.parse(text.trim());
+    console.log("Raw AI response:", text);
+    
+    // Clean up the response text to ensure it's valid JSON
+    let cleanedText = text.trim();
+    if (cleanedText.startsWith('```json')) {
+      cleanedText = cleanedText.replace(/```json\n?/, '').replace(/\n?```$/, '');
+    }
+    
+    const parsedFeedback = JSON.parse(cleanedText);
+    console.log("Parsed feedback:", parsedFeedback);
+    
+    return parsedFeedback;
   } catch (error) {
     console.error("Error generating feedback:", error);
     // Fallback feedback

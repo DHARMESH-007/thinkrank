@@ -68,11 +68,25 @@ export default function FeedbackPage() {
   useEffect(() => {
     const fetchFeedback = async () => {
       try {
+        // First, try to get feedback from sessionStorage (most recent)
+        const storedFeedback = sessionStorage.getItem(`feedback_${params.id}`);
+        if (storedFeedback) {
+          console.log("Using stored feedback from sessionStorage");
+          const feedbackData = JSON.parse(storedFeedback);
+          setFeedback(feedbackData);
+          setLoading(false);
+          return;
+        }
+
+        // If not in sessionStorage, try the API
+        console.log("Fetching feedback from API");
         const response = await fetch(`/api/interview/${params.id}/feedback`);
         if (response.ok) {
           const feedbackData = await response.json();
+          console.log("Got feedback from API:", feedbackData);
           setFeedback(feedbackData);
         } else {
+          console.log("No feedback found in API, using mock data");
           // Fallback to mock data if no real feedback found
           setFeedback(mockFeedback);
         }

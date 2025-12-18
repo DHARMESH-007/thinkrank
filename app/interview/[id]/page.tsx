@@ -92,10 +92,16 @@ export default function InterviewPage() {
       if (response.ok) {
         const result = await response.json();
         console.log("Interview completed successfully:", result);
+        
+        // Store feedback in sessionStorage for the feedback page
+        if (result.feedback) {
+          sessionStorage.setItem(`feedback_${params.id}`, JSON.stringify(result.feedback));
+        }
+        
         toast.success("AI analysis complete! Redirecting to feedback...");
         setTimeout(() => {
           router.push(`/interview/${params.id}/feedback`);
-        }, 3000);
+        }, 2000);
       } else {
         throw new Error("Failed to generate feedback");
       }
