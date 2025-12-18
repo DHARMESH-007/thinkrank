@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,32 +9,40 @@ import Link from "next/link";
 import { Interview } from "@/types";
 import { formatDate } from "@/lib/utils";
 
-// Mock data for demonstration
-const mockInterviews: Interview[] = [
-  {
-    id: "1",
-    role: "Frontend Developer",
-    type: "Technical",
-    techstack: ["React", "TypeScript", "Next.js"],
-    level: "Mid-level",
-    questions: [],
-    finalized: true,
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "2",
-    role: "Full Stack Developer",
-    type: "Mixed",
-    techstack: ["Node.js", "React", "MongoDB"],
-    level: "Senior",
-    questions: [],
-    finalized: false,
-    createdAt: new Date(Date.now() - 86400000).toISOString(),
-  },
-];
-
 export function InterviewList() {
-  const interviews = mockInterviews;
+  const [interviews, setInterviews] = useState<Interview[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Load interviews from sessionStorage (in production, use database)
+    const loadInterviews = () => {
+      try {
+        const storedInterviews = sessionStorage.getItem('user_interviews');
+        if (storedInterviews) {
+          setInterviews(JSON.parse(storedInterviews));
+        }
+      } catch (error) {
+        console.error('Error loading interviews:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadInterviews();
+  }, []);
+
+  if (loading) {
+    return (
+      <Card className="card-gradient">
+        <CardContent className="flex flex-col items-center justify-center py-12">
+          <div className="animate-pulse">
+            <BarChart3 className="h-12 w-12 text-slate-400 mb-4" />
+          </div>
+          <p className="text-slate-400">Loading your interviews...</p>
+        </CardContent>
+      </Card>
+    );
+  }
 
   if (interviews.length === 0) {
     return (

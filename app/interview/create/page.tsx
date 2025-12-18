@@ -47,6 +47,12 @@ export default function CreateInterviewPage() {
       }
 
       const interview = await response.json();
+      
+      // Store interview in sessionStorage for demo purposes
+      const existingInterviews = JSON.parse(sessionStorage.getItem('user_interviews') || '[]');
+      existingInterviews.push(interview);
+      sessionStorage.setItem('user_interviews', JSON.stringify(existingInterviews));
+      
       toast.success("Interview created successfully!");
       router.push(`/interview/${interview.id}`);
     } catch (error) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,33 +11,77 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { Interview } from "@/types";
 
-// Mock interview data - in a real app, this would come from an API
-const mockInterview: Interview = {
-  id: "1",
-  role: "Frontend Developer",
-  type: "Technical",
-  techstack: ["React", "TypeScript", "Next.js", "Tailwind CSS"],
-  level: "Mid-level",
-  questions: [
-    "Can you explain the difference between React functional components and class components?",
-    "How do you handle state management in a large React application?",
-    "What are React hooks and how do they work?",
-    "Explain the concept of virtual DOM in React",
-    "How would you optimize the performance of a React application?"
-  ],
-  finalized: false,
-  createdAt: new Date().toISOString(),
-};
-
 export default function InterviewPage() {
   const params = useParams();
   const router = useRouter();
-  const [interview] = useState<Interview>(mockInterview);
+  const [interview, setInterview] = useState<Interview | null>(null);
+  const [loadingInterview, setLoadingInterview] = useState(true);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [currentAnswer, setCurrentAnswer] = useState("");
   const [responses, setResponses] = useState<string[]>([]);
   const [isInterviewStarted, setIsInterviewStarted] = useState(false);
   const [isInterviewCompleted, setIsInterviewCompleted] = useState(false);
+
+  useEffect(() => {
+    // Load interview from sessionStorage
+    const loadInterview = () => {
+      try {
+        const storedInterviews = JSON.parse(sessionStorage.getItem('user_interviews') || '[]');
+        const foundInterview = storedInterviews.find((int: Interview) => int.id === params.id);
+        
+        if (foundInterview) {
+          setInterview(foundInterview);
+        } else {
+          toast.error("Interview not found");
+          router.push('/');
+        }
+      } catch (error) {
+        console.error('Error loading interview:', error);
+        toast.error("Error loading interview");
+        router.push('/');
+      } finally {
+        setLoadingInterview(false);
+      }
+    };
+
+    loadInterview();
+  }, [params.id, router]);
+
+  if (loadingInterview) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="max-w-2xl mx-auto text-center">
+          <Card className="card-gradient">
+            <CardContent className="py-12">
+              <div className="animate-pulse">
+                <BarChart3 className="h-16 w-16 text-blue-400 mx-auto mb-4" />
+              </div>
+              <h2 className="text-2xl font-bold text-white mb-2">Loading Interview</h2>
+              <p className="text-slate-300">Please wait while we prepare your interview...</p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  if (!interview) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="max-w-2xl mx-auto text-center">
+          <Card className="card-gradient">
+            <CardContent className="py-12">
+              <h2 className="text-2xl font-bold text-white mb-2">Interview Not Found</h2>
+              <p className="text-slate-300 mb-6">The interview you're looking for doesn't exist.</p>
+              <Link href="/">
+                <Button className="btn-primary">Back to Dashboard</Button>
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
   const currentQuestion = interview.questions[currentQuestionIndex];
   const isLastQuestion = currentQuestionIndex === interview.questions.length - 1;

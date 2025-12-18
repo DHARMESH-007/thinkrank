@@ -38,8 +38,10 @@ export async function POST(request: NextRequest) {
     };
 
     // In a real application, you would save this to a database
-    // For now, we'll just return the interview object
+    // For demo purposes, we'll return the interview object
+    // The client will store it in sessionStorage
     
+    console.log("Created interview:", interview);
     return NextResponse.json(interview);
   } catch (error) {
     console.error("Error creating interview:", error);

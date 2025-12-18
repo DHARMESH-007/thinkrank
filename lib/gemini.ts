@@ -15,50 +15,172 @@ export const generateInterviewQuestions = async (
 ): Promise<string[]> => {
   const model = genAI.getGenerativeModel({ model: "gemini-pro" });
 
-  const prompt = `Generate ${amount} professional interview questions for a ${level} ${role} position.
-    
-    Job Details:
-    - Role: ${role}
+  // Parse techstack into individual technologies
+  const technologies = techstack.split(',').map(tech => tech.trim());
+  
+  const prompt = `You are an expert technical interviewer. Generate ${amount} highly specific and relevant interview questions for a ${level} ${role} position.
+
+    INTERVIEW CONTEXT:
+    - Job Role: ${role}
     - Experience Level: ${level}
-    - Tech Stack: ${techstack}
-    - Interview Type: ${type}
+    - Technologies: ${technologies.join(', ')}
+    - Interview Focus: ${type}
     
-    Requirements:
-    - Questions should be appropriate for ${level} level
-    - Focus on ${type} aspects (Technical/Behavioral/Mixed)
-    - Include relevant ${techstack} technologies
-    - Make questions realistic and practical
-    - Avoid special characters that might break voice synthesis
+    QUESTION REQUIREMENTS:
+    ${type === 'Technical' ? `
+    - Focus heavily on ${technologies.join(', ')} technical knowledge
+    - Include coding scenarios, architecture questions, and best practices
+    - Ask about specific frameworks, libraries, and tools mentioned
+    - Include problem-solving and system design questions appropriate for ${level} level
+    ` : type === 'Behavioral' ? `
+    - Focus on soft skills, teamwork, and past experiences
+    - Ask about leadership, conflict resolution, and communication
+    - Include situational questions relevant to ${role} responsibilities
+    - Ask about career goals and motivation for the role
+    ` : `
+    - Mix of technical and behavioral questions (60% technical, 40% behavioral)
+    - Include both ${technologies.join(', ')} technical questions and soft skills
+    - Balance coding knowledge with team collaboration scenarios
+    - Include role-specific challenges and problem-solving approaches
+    `}
+    
+    EXPERIENCE LEVEL GUIDELINES:
+    ${level === 'Junior' ? `
+    - Focus on fundamentals and basic concepts
+    - Ask about learning experiences and growth mindset
+    - Include entry-level technical scenarios
+    ` : level === 'Mid-level' ? `
+    - Ask about intermediate concepts and real-world applications
+    - Include questions about mentoring and project leadership
+    - Focus on practical experience and problem-solving
+    ` : level === 'Senior' ? `
+    - Ask about advanced concepts, architecture, and system design
+    - Include leadership and strategic thinking questions
+    - Focus on complex problem-solving and decision-making
+    ` : `
+    - Ask about team leadership, technical vision, and strategic planning
+    - Include questions about scaling systems and managing technical debt
+    - Focus on high-level architecture and organizational impact
+    `}
+    
+    IMPORTANT: 
+    - Make questions specific to ${role} and ${technologies.join(', ')}
+    - Ensure questions are realistic and commonly asked in actual interviews
+    - Avoid generic questions - be specific to the role and tech stack
+    - Questions should be clear and professional
     
     Return ONLY a JSON array of questions in this exact format:
     ["Question 1", "Question 2", "Question 3"]
     
-    Do not include any other text or formatting.`;
+    Do not include any markdown formatting, explanations, or additional text.`;
 
   try {
+    console.log(`Generating ${amount} questions for ${level} ${role} with ${techstack}`);
     const result = await model.generateContent(prompt);
     const response = await result.response;
     const text = response.text();
     
-    // Parse the JSON response
-    const questions = JSON.parse(text.trim());
+    console.log("Raw AI question response:", text);
     
-    if (Array.isArray(questions)) {
-      return questions;
+    // Clean up the response text
+    let cleanedText = text.trim();
+    if (cleanedText.startsWith('```json')) {
+      cleanedText = cleanedText.replace(/```json\n?/, '').replace(/\n?```$/, '');
+    }
+    if (cleanedText.startsWith('```')) {
+      cleanedText = cleanedText.replace(/```\n?/, '').replace(/\n?```$/, '');
+    }
+    
+    const questions = JSON.parse(cleanedText);
+    
+    if (Array.isArray(questions) && questions.length > 0) {
+      console.log("Successfully generated AI questions:", questions);
+      return questions.slice(0, amount);
     } else {
-      throw new Error("Invalid response format");
+      throw new Error("Invalid response format or empty array");
     }
   } catch (error) {
     console.error("Error generating questions:", error);
-    // Fallback questions
-    return [
-      `Tell me about your experience with ${techstack}`,
-      `How would you approach a challenging ${role} project?`,
-      `Describe a time when you had to learn a new technology quickly`,
-      `What interests you most about this ${role} position?`,
-      `How do you stay updated with the latest trends in ${techstack}?`
-    ].slice(0, amount);
+    console.error("Falling back to role-specific questions");
+    
+    // Enhanced fallback questions based on role and tech stack
+    return generateFallbackQuestions(role, level, technologies, type, amount);
   }
+};
+
+// Enhanced fallback question generator
+const generateFallbackQuestions = (
+  role: string,
+  level: string,
+  technologies: string[],
+  type: string,
+  amount: number
+): string[] => {
+  const roleSpecificQuestions: Record<string, string[]> = {
+    "Frontend Developer": [
+      `How do you optimize performance in ${technologies.includes('React') ? 'React' : technologies[0]} applications?`,
+      `Explain the difference between ${technologies.includes('JavaScript') ? 'let, const, and var' : 'key concepts'} in ${technologies[0]}`,
+      `How do you handle state management in ${technologies.includes('React') ? 'React' : 'frontend'} applications?`,
+      `What are your strategies for ensuring cross-browser compatibility?`,
+      `How do you approach responsive web design and mobile-first development?`
+    ],
+    "Backend Developer": [
+      `How do you design RESTful APIs using ${technologies[0]}?`,
+      `Explain your approach to database optimization and query performance`,
+      `How do you handle authentication and authorization in ${technologies[0]} applications?`,
+      `What are your strategies for scaling backend systems?`,
+      `How do you implement error handling and logging in production systems?`
+    ],
+    "Full Stack Developer": [
+      `How do you architect a full-stack application using ${technologies.join(' and ')}?`,
+      `Explain your approach to API design and frontend-backend communication`,
+      `How do you handle data flow between frontend and backend systems?`,
+      `What are your strategies for deployment and DevOps practices?`,
+      `How do you ensure security across the entire application stack?`
+    ],
+    "Data Scientist": [
+      `How do you approach feature engineering and selection in ${technologies[0]}?`,
+      `Explain your process for model validation and evaluation`,
+      `How do you handle missing data and outliers in datasets?`,
+      `What are your strategies for deploying machine learning models to production?`,
+      `How do you communicate complex data insights to non-technical stakeholders?`
+    ],
+    "DevOps Engineer": [
+      `How do you implement CI/CD pipelines using ${technologies[0]}?`,
+      `Explain your approach to infrastructure as code and automation`,
+      `How do you monitor and troubleshoot production systems?`,
+      `What are your strategies for container orchestration and scaling?`,
+      `How do you ensure security and compliance in cloud environments?`
+    ]
+  };
+
+  const behavioralQuestions = [
+    `Describe a challenging ${role.toLowerCase()} project you worked on and how you overcame obstacles`,
+    `How do you stay updated with the latest trends and technologies in ${role.toLowerCase()} development?`,
+    `Tell me about a time when you had to work with a difficult team member`,
+    `How do you prioritize tasks when working on multiple projects simultaneously?`,
+    `Describe your approach to mentoring junior developers or team members`
+  ];
+
+  let questions: string[] = [];
+  
+  if (type === 'Behavioral') {
+    questions = behavioralQuestions;
+  } else if (type === 'Technical') {
+    questions = roleSpecificQuestions[role] || [
+      `What are the key principles of ${role.toLowerCase()} development?`,
+      `How do you approach problem-solving in ${technologies[0]}?`,
+      `Explain your experience with ${technologies.join(', ')}`,
+      `What are the best practices you follow in ${role.toLowerCase()} development?`,
+      `How do you ensure code quality and maintainability?`
+    ];
+  } else {
+    // Mixed questions
+    const technical = roleSpecificQuestions[role] || [];
+    questions = [...technical.slice(0, Math.ceil(amount * 0.6)), ...behavioralQuestions.slice(0, Math.floor(amount * 0.4))];
+  }
+
+  return questions.slice(0, amount);
 };
 
 export const generateFeedback = async (
