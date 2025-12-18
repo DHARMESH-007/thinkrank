@@ -8,19 +8,29 @@ import { InterviewList } from "@/components/interview-list";
 export default function HomePage() {
   return (
     <div className="container mx-auto px-4 py-8">
-      {/* Header */}
-      <header className="text-center mb-12">
-        <div className="flex items-center justify-center mb-4">
-          <Brain className="h-12 w-12 text-blue-400 mr-3" />
-          <h1 className="text-4xl font-bold text-gradient">
-            AI Mock Interview System
+      {/* Hero Section */}
+      <section className="text-center mb-12 py-12">
+        <div className="max-w-4xl mx-auto">
+          <h1 className="text-5xl md:text-6xl font-bold text-gradient mb-6">
+            Master Your Next Interview
           </h1>
+          <p className="text-xl md:text-2xl text-slate-300 max-w-3xl mx-auto mb-8">
+            Practice with AI-powered mock interviews tailored to your role. 
+            Get instant feedback and boost your confidence.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Link href="/interview/create">
+              <Button className="btn-primary text-lg px-8 py-4">
+                <Sparkles className="mr-2 h-5 w-5" />
+                Start Your First Interview
+              </Button>
+            </Link>
+            <Button variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-800 text-lg px-8 py-4">
+              Watch Demo
+            </Button>
+          </div>
         </div>
-        <p className="text-xl text-slate-300 max-w-2xl mx-auto">
-          Prepare for your dream job with AI-powered mock interviews. 
-          Get personalized feedback and improve your interview skills.
-        </p>
-      </header>
+      </section>
 
       {/* Stats Section */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
