@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Mic, MicOff, Play, BarChart3 } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { ArrowLeft, Play, BarChart3, Edit3, Save } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Interview } from "@/types";
@@ -33,8 +34,7 @@ export default function InterviewPage() {
   const router = useRouter();
   const [interview] = useState<Interview>(mockInterview);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [isRecording, setIsRecording] = useState(false);
-  const [transcript, setTranscript] = useState("");
+  const [currentAnswer, setCurrentAnswer] = useState("");
   const [responses, setResponses] = useState<string[]>([]);
   const [isInterviewStarted, setIsInterviewStarted] = useState(false);
   const [isInterviewCompleted, setIsInterviewCompleted] = useState(false);
@@ -44,35 +44,26 @@ export default function InterviewPage() {
 
   const startInterview = () => {
     setIsInterviewStarted(true);
-    toast.success("Interview started! Answer the questions clearly.");
-  };
-
-  const toggleRecording = () => {
-    if (isRecording) {
-      // Stop recording
-      setIsRecording(false);
-      // In a real app, you would stop the speech recognition here
-      toast.info("Recording stopped");
-    } else {
-      // Start recording
-      setIsRecording(true);
-      // In a real app, you would start speech recognition here
-      toast.info("Recording started - speak your answer");
-    }
+    toast.success("Interview started! Type your answers in the text area below.");
   };
 
   const nextQuestion = () => {
+    if (!currentAnswer.trim()) {
+      toast.error("Please provide an answer before proceeding.");
+      return;
+    }
+
     // Save current response
     const newResponses = [...responses];
-    newResponses[currentQuestionIndex] = transcript || "No response recorded";
+    newResponses[currentQuestionIndex] = currentAnswer.trim();
     setResponses(newResponses);
     
     if (isLastQuestion) {
       completeInterview(newResponses);
     } else {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
-      setTranscript("");
-      setIsRecording(false);
+      setCurrentAnswer("");
+      toast.success("Answer saved! Moving to next question.");
     }
   };
 
@@ -103,25 +94,7 @@ export default function InterviewPage() {
     }
   };
 
-  // Simulate transcript updates (in a real app, this would come from speech recognition)
-  useEffect(() => {
-    if (isRecording) {
-      const responses = [
-        "I have experience with React and modern JavaScript frameworks...",
-        "In my previous role, I worked on optimizing component performance...",
-        "I believe in writing clean, maintainable code with proper testing...",
-        "When facing challenges, I break them down into smaller problems...",
-        "I stay updated with the latest technologies through continuous learning..."
-      ];
-      
-      const interval = setInterval(() => {
-        const randomResponse = responses[Math.floor(Math.random() * responses.length)];
-        setTranscript(prev => prev ? prev + " " + randomResponse : randomResponse);
-      }, 3000);
-      
-      return () => clearInterval(interval);
-    }
-  }, [isRecording]);
+
 
   if (isInterviewCompleted) {
     return (
@@ -198,11 +171,11 @@ export default function InterviewPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <ul className="space-y-2 text-slate-300">
-                  <li>• Speak clearly and at a moderate pace</li>
-                  <li>• Take your time to think before answering</li>
-                  <li>• Provide specific examples when possible</li>
-                  <li>• You can pause and resume recording as needed</li>
-                  <li>• The AI will analyze your responses for feedback</li>
+                  <li>• Type your answers in the text area provided</li>
+                  <li>• Take your time to craft thoughtful responses</li>
+                  <li>• Provide specific examples and details</li>
+                  <li>• You can edit your answer before submitting</li>
+                  <li>• The AI will analyze your written responses for feedback</li>
                 </ul>
                 <Button onClick={startInterview} className="w-full btn-primary mt-6">
                   <Play className="mr-2 h-5 w-5" />
@@ -243,56 +216,50 @@ export default function InterviewPage() {
               </CardHeader>
             </Card>
 
-            {/* Recording Interface */}
+            {/* Answer Input Interface */}
             <Card className="card-gradient">
-              <CardContent className="py-8">
-                <div className="text-center space-y-6">
-                  <div className="flex justify-center">
-                    <Button
-                      onClick={toggleRecording}
-                      size="lg"
-                      className={`w-20 h-20 rounded-full ${
-                        isRecording
-                          ? "bg-red-600 hover:bg-red-700"
-                          : "bg-blue-600 hover:bg-blue-700"
-                      }`}
-                    >
-                      {isRecording ? (
-                        <MicOff className="h-8 w-8" />
-                      ) : (
-                        <Mic className="h-8 w-8" />
-                      )}
-                    </Button>
+              <CardHeader>
+                <CardTitle className="text-white flex items-center gap-2">
+                  <Edit3 className="h-5 w-5 text-blue-400" />
+                  Your Answer
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="space-y-2">
+                  <Textarea
+                    placeholder="Type your answer here... Take your time to provide a detailed response."
+                    value={currentAnswer}
+                    onChange={(e) => setCurrentAnswer(e.target.value)}
+                    className="min-h-[200px] bg-slate-800 border-slate-600 text-white placeholder:text-slate-400 resize-none"
+                    rows={8}
+                  />
+                  <div className="flex justify-between items-center text-sm text-slate-400">
+                    <span>
+                      {currentAnswer.length} characters
+                    </span>
+                    <span>
+                      Question {currentQuestionIndex + 1} of {interview.questions.length}
+                    </span>
                   </div>
-                  
-                  <p className="text-slate-300">
-                    {isRecording ? "Recording... Click to stop" : "Click to start recording your answer"}
-                  </p>
+                </div>
 
-                  {transcript && (
-                    <div className="bg-slate-800 rounded-lg p-4 text-left">
-                      <h4 className="font-semibold text-white mb-2">Your Response:</h4>
-                      <p className="text-slate-300">{transcript}</p>
-                    </div>
-                  )}
-
-                  <div className="flex gap-4 justify-center">
-                    <Button
-                      onClick={() => setTranscript("")}
-                      variant="outline"
-                      className="border-slate-600 hover:bg-slate-800"
-                      disabled={!transcript}
-                    >
-                      Clear Response
-                    </Button>
-                    <Button
-                      onClick={nextQuestion}
-                      disabled={!transcript}
-                      className="btn-primary"
-                    >
-                      {isLastQuestion ? "Complete Interview" : "Next Question"}
-                    </Button>
-                  </div>
+                <div className="flex gap-4 justify-center">
+                  <Button
+                    onClick={() => setCurrentAnswer("")}
+                    variant="outline"
+                    className="border-slate-600 hover:bg-slate-800"
+                    disabled={!currentAnswer.trim()}
+                  >
+                    Clear Answer
+                  </Button>
+                  <Button
+                    onClick={nextQuestion}
+                    disabled={!currentAnswer.trim()}
+                    className="btn-primary"
+                  >
+                    <Save className="mr-2 h-4 w-4" />
+                    {isLastQuestion ? "Complete Interview" : "Next Question"}
+                  </Button>
                 </div>
               </CardContent>
             </Card>
