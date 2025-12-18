@@ -1,14 +1,14 @@
-# Contributing to AI Mock Interview System
+# Contributing to ThinkRank
 
-Thank you for your interest in contributing to the AI Mock Interview System! This document provides guidelines and information for contributors.
+Thank you for your interest in contributing to ThinkRank! This document provides guidelines and information for contributors.
 
 ## 🚀 Getting Started
 
 1. **Fork the repository** on GitHub
 2. **Clone your fork** locally:
    ```bash
-   git clone https://github.com/your-username/ai-mock-interview-system.git
-   cd ai-mock-interview-system
+   git clone https://github.com/your-username/thinkrank.git
+   cd thinkrank
    ```
 3. **Install dependencies**:
    ```bash

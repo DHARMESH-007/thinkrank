@@ -11,12 +11,18 @@ export default function HomePage() {
       {/* Hero Section */}
       <section className="text-center mb-12 py-12">
         <div className="max-w-4xl mx-auto">
-          <h1 className="text-5xl md:text-6xl font-bold text-gradient mb-6">
-            Master Your Next Interview
-          </h1>
+          <div className="flex items-center justify-center mb-4">
+            <Brain className="h-16 w-16 text-blue-400 mr-4" />
+            <h1 className="text-5xl md:text-6xl font-bold text-gradient">
+              ThinkRank
+            </h1>
+          </div>
+          <h2 className="text-3xl md:text-4xl font-semibold text-white mb-6">
+            Think Smart, Rank Higher
+          </h2>
           <p className="text-xl md:text-2xl text-slate-300 max-w-3xl mx-auto mb-8">
-            Practice with AI-powered mock interviews tailored to your role. 
-            Get instant feedback and boost your confidence.
+            Master your interviews with ThinkRank's AI-powered practice platform. 
+            Get personalized feedback and land your dream job.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/interview/create">
@@ -81,10 +87,10 @@ export default function HomePage() {
           <div className="flex flex-col md:flex-row items-center justify-between">
             <div className="mb-6 md:mb-0">
               <h2 className="text-3xl font-bold text-white mb-2">
-                Ready to ace your next interview?
+                Ready to think smart and rank higher?
               </h2>
               <p className="text-slate-300 text-lg">
-                Create your first AI-powered mock interview in minutes
+                Start your ThinkRank journey with personalized AI interviews
               </p>
             </div>
             <Link href="/interview/create">
@@ -134,7 +140,7 @@ export default function HomePage() {
       <Card className="card-gradient mb-12">
         <CardHeader>
           <CardTitle className="text-white text-center text-2xl mb-8">
-            Why Choose Our AI Interview System?
+            Why Choose ThinkRank?
           </CardTitle>
         </CardHeader>
         <CardContent>

@@ -1,6 +1,6 @@
-# AI Mock Interview System
+# ThinkRank - AI Interview Platform
 
-A professional AI-powered mock interview platform built with Next.js, TypeScript, and Google's Gemini AI. This system helps job seekers prepare for interviews by providing personalized questions and detailed feedback.
+ThinkRank is a professional AI-powered mock interview platform built with Next.js, TypeScript, and Google's Gemini AI. Our platform helps job seekers think smart and rank higher by providing personalized interview practice and detailed feedback.
 
 ## 🚀 Features
 
@@ -31,7 +31,7 @@ A professional AI-powered mock interview platform built with Next.js, TypeScript
 1. **Clone the repository**
    ```bash
    git clone <your-repo-url>
-   cd ai-mock-interview-system
+   cd thinkrank
    ```
 
 2. **Install dependencies**
@@ -77,7 +77,7 @@ For authentication and data persistence:
 ## 📁 Project Structure
 
 ```
-ai-mock-interview-system/
+thinkrank/
 ├── app/                    # Next.js app directory
 │   ├── api/               # API routes
 │   ├── interview/         # Interview pages
@@ -142,4 +142,4 @@ If you have any questions or need help, please:
 
 ---
 
-**Built with ❤️ for better interview preparation**
+**Built with ❤️ by ThinkRank - Think Smart, Rank Higher**

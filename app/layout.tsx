@@ -9,9 +9,9 @@ import { Header } from "@/components/header";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "AI Mock Interview System",
-  description: "Professional AI-powered mock interview platform for job preparation",
-  keywords: ["AI", "interview", "job preparation", "mock interview", "career"],
+  title: "ThinkRank - AI Mock Interview Platform",
+  description: "Master your next interview with ThinkRank's AI-powered mock interview platform",
+  keywords: ["ThinkRank", "AI interview", "job preparation", "mock interview", "career", "interview practice"],
 };
 
 export default function RootLayout({

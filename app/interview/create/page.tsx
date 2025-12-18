@@ -69,7 +69,7 @@ export default function CreateInterviewPage() {
           </Link>
           <div>
             <h1 className="text-3xl font-bold text-white">Create New Interview</h1>
-            <p className="text-slate-400">Set up your AI-powered mock interview</p>
+            <p className="text-slate-400">Set up your ThinkRank AI interview session</p>
           </div>
         </div>
 

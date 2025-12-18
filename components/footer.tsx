@@ -10,10 +10,10 @@ export function Footer() {
           <div className="space-y-4">
             <div className="flex items-center gap-2">
               <Brain className="h-8 w-8 text-blue-400" />
-              <span className="text-xl font-bold text-white">AI Interview</span>
+              <span className="text-xl font-bold text-white">ThinkRank</span>
             </div>
             <p className="text-slate-400 text-sm">
-              Professional AI-powered mock interview platform to help you ace your next job interview.
+              ThinkRank helps you master interviews with AI-powered practice sessions and personalized feedback.
             </p>
             <div className="flex gap-4">
               <Link href="#" className="text-slate-400 hover:text-white transition-colors">
@@ -112,7 +112,7 @@ export function Footer() {
 
         <div className="border-t border-slate-800 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
           <p className="text-slate-400 text-sm">
-            © 2024 AI Interview System. All rights reserved.
+            © 2024 ThinkRank. All rights reserved.
           </p>
           <p className="text-slate-400 text-sm mt-2 md:mt-0">
             Powered by Google Gemini AI

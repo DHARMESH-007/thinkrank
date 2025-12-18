@@ -23,7 +23,7 @@ export function Header() {
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
             <Brain className="h-8 w-8 text-blue-400" />
-            <span className="text-xl font-bold text-white">AI Interview</span>
+            <span className="text-xl font-bold text-white">ThinkRank</span>
           </Link>
 
           {/* Desktop Navigation */}
