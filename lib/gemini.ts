@@ -63,62 +63,72 @@ export const generateInterviewQuestions = async (
 
 export const generateFeedback = async (
   transcript: string,
-  questions: string[]
+  questions: string[],
+  interviewDetails?: { role: string; level: string; techstack: string[] }
 ): Promise<any> => {
   const model = genAI.getGenerativeModel({ model: "gemini-pro" });
 
-  const prompt = `Analyze this mock interview transcript and provide detailed feedback.
+  const prompt = `You are a professional interview evaluator. Analyze this mock interview transcript critically and provide honest, accurate feedback. Be strict in your evaluation - do not give high scores for poor answers.
 
-    Interview Questions:
-    ${questions.map((q, i) => `${i + 1}. ${q}`).join('\n')}
+    Interview Context:
+    ${interviewDetails ? `Role: ${interviewDetails.role}
+    Experience Level: ${interviewDetails.level}
+    Tech Stack: ${interviewDetails.techstack.join(', ')}` : ''}
     
-    Interview Transcript:
-    ${transcript}
+    Interview Questions and Answers:
+    ${questions.map((q, i) => `
+    Q${i + 1}: ${q}
+    A${i + 1}: ${transcript.split('\n\n')[i]?.replace(/^A\d+:\s*/, '') || 'No answer provided'}
+    `).join('\n')}
+    
+    EVALUATION CRITERIA:
+    - Be CRITICAL and HONEST in your assessment
+    - Low scores (0-40) for incorrect, irrelevant, or very poor answers
+    - Medium scores (41-70) for partially correct or average answers  
+    - High scores (71-100) only for excellent, detailed, and accurate answers
+    - Consider the experience level when evaluating technical depth
+    - Look for specific examples, technical accuracy, and clear communication
     
     Provide feedback in this exact JSON format:
     {
-      "totalScore": 85,
+      "totalScore": [calculated average of all category scores],
       "categoryScores": [
         {
-          "name": "Communication Skills",
-          "score": 80,
-          "comment": "Clear articulation but could improve structure"
+          "name": "Technical Knowledge",
+          "score": [0-100 based on technical accuracy and depth],
+          "comment": "[Specific feedback on technical answers - be honest about mistakes]"
         },
         {
-          "name": "Technical Knowledge",
-          "score": 90,
-          "comment": "Strong understanding of core concepts"
+          "name": "Communication Skills", 
+          "score": [0-100 based on clarity and structure],
+          "comment": "[Feedback on how well they explained their thoughts]"
         },
         {
           "name": "Problem-Solving",
-          "score": 85,
-          "comment": "Good analytical approach to problems"
+          "score": [0-100 based on logical thinking and approach],
+          "comment": "[Assessment of their problem-solving methodology]"
         },
         {
-          "name": "Cultural & Role Fit",
-          "score": 80,
-          "comment": "Shows good alignment with role requirements"
+          "name": "Completeness & Detail",
+          "score": [0-100 based on thoroughness of answers],
+          "comment": "[How complete and detailed were their responses]"
         },
         {
-          "name": "Confidence & Clarity",
-          "score": 85,
-          "comment": "Confident responses with clear explanations"
+          "name": "Relevance & Accuracy",
+          "score": [0-100 based on how relevant and correct answers were],
+          "comment": "[Were answers on-topic and factually correct]"
         }
       ],
       "strengths": [
-        "Strong technical knowledge",
-        "Clear communication",
-        "Good problem-solving approach"
+        "[List actual strengths observed - be specific]"
       ],
       "areasForImprovement": [
-        "Structure responses better",
-        "Provide more specific examples",
-        "Show more enthusiasm"
+        "[List specific areas that need work - be direct about weaknesses]"
       ],
-      "finalAssessment": "Overall strong performance with good technical knowledge. Focus on improving response structure and providing more concrete examples."
+      "finalAssessment": "[Honest overall assessment - don't sugarcoat poor performance]"
     }
     
-    Score each category from 0-100. Be constructive but honest in feedback.`;
+    IMPORTANT: Be honest and critical. If answers are wrong, incomplete, or irrelevant, give low scores. Only give high scores for genuinely good responses.`;
 
   try {
     const result = await model.generateContent(prompt);

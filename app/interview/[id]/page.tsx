@@ -69,7 +69,10 @@ export default function InterviewPage() {
 
   const completeInterview = async (finalResponses: string[]) => {
     try {
-      // In a real app, you would send the responses to generate feedback
+      setIsInterviewCompleted(true);
+      toast.success("Interview completed! AI is analyzing your responses...");
+      
+      // Send responses to generate real AI feedback
       const response = await fetch(`/api/interview/${params.id}/complete`, {
         method: "POST",
         headers: {
@@ -78,19 +81,28 @@ export default function InterviewPage() {
         body: JSON.stringify({
           responses: finalResponses,
           questions: interview.questions,
+          interviewDetails: {
+            role: interview.role,
+            level: interview.level,
+            techstack: interview.techstack,
+          },
         }),
       });
 
       if (response.ok) {
-        setIsInterviewCompleted(true);
-        toast.success("Interview completed! Generating feedback...");
+        const result = await response.json();
+        console.log("Interview completed successfully:", result);
+        toast.success("AI analysis complete! Redirecting to feedback...");
         setTimeout(() => {
           router.push(`/interview/${params.id}/feedback`);
-        }, 2000);
+        }, 3000);
+      } else {
+        throw new Error("Failed to generate feedback");
       }
     } catch (error) {
       console.error("Error completing interview:", error);
-      toast.error("Failed to complete interview");
+      toast.error("Failed to complete interview. Please try again.");
+      setIsInterviewCompleted(false);
     }
   };
 

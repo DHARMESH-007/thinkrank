@@ -7,7 +7,7 @@ export async function POST(
   { params }: { params: { id: string } }
 ) {
   try {
-    const { responses, questions } = await request.json();
+    const { responses, questions, interviewDetails } = await request.json();
 
     if (!responses || !questions) {
       return NextResponse.json(
@@ -23,8 +23,12 @@ export async function POST(
       })
       .join("\n\n");
 
-    // Generate feedback using Gemini AI
-    const feedbackData = await generateFeedback(transcript, questions);
+    console.log("Generating AI feedback for interview:", params.id);
+    console.log("Interview Details:", interviewDetails);
+    console.log("Transcript:", transcript);
+
+    // Generate feedback using Gemini AI with interview context
+    const feedbackData = await generateFeedback(transcript, questions, interviewDetails);
 
     // Create feedback object
     const feedback = {
@@ -34,7 +38,11 @@ export async function POST(
       createdAt: new Date().toISOString(),
     };
 
-    // In a real application, you would save this to a database
+    // Store feedback in global variable for demo (in production, use database)
+    global.interviewFeedback = global.interviewFeedback || {};
+    global.interviewFeedback[params.id] = feedback;
+
+    console.log("Generated feedback:", feedback);
     
     return NextResponse.json({ success: true, feedback });
   } catch (error) {

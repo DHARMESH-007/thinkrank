@@ -11,7 +11,7 @@ import { InterviewFeedback } from "@/types";
 import { formatDate } from "@/lib/utils";
 import { InterviewAnalytics } from "@/components/interview-analytics";
 
-// Mock feedback data - in a real app, this would come from an API
+// Mock feedback data - used as fallback
 const mockFeedback: InterviewFeedback = {
   id: "1",
   interviewId: "1",
@@ -61,7 +61,70 @@ const mockFeedback: InterviewFeedback = {
 
 export default function FeedbackPage() {
   const params = useParams();
-  const [feedback] = useState<InterviewFeedback>(mockFeedback);
+  const [feedback, setFeedback] = useState<InterviewFeedback | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchFeedback = async () => {
+      try {
+        const response = await fetch(`/api/interview/${params.id}/feedback`);
+        if (response.ok) {
+          const feedbackData = await response.json();
+          setFeedback(feedbackData);
+        } else {
+          // Fallback to mock data if no real feedback found
+          setFeedback(mockFeedback);
+        }
+      } catch (error) {
+        console.error("Error fetching feedback:", error);
+        setError("Failed to load feedback");
+        setFeedback(mockFeedback);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchFeedback();
+  }, [params.id]);
+
+  if (loading) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="max-w-2xl mx-auto text-center">
+          <Card className="card-gradient">
+            <CardContent className="py-12">
+              <BarChart3 className="h-16 w-16 text-blue-400 mx-auto mb-4 animate-pulse" />
+              <h2 className="text-2xl font-bold text-white mb-2">Analyzing Your Performance</h2>
+              <p className="text-slate-300 mb-6">
+                Our AI is carefully reviewing your responses and generating detailed feedback...
+              </p>
+              <div className="animate-pulse">
+                <div className="h-2 bg-blue-400 rounded-full w-3/4 mx-auto"></div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !feedback) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="max-w-2xl mx-auto text-center">
+          <Card className="card-gradient">
+            <CardContent className="py-12">
+              <p className="text-red-400 mb-4">Error loading feedback</p>
+              <Link href="/">
+                <Button className="btn-primary">Back to Dashboard</Button>
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
   const getScoreColor = (score: number) => {
     if (score >= 85) return "text-green-400";
